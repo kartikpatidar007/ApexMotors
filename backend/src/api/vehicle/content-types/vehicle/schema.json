@@ -1,0 +1,253 @@
+{
+  "kind": "collectionType",
+  "collectionName": "vehicles",
+  "info": {
+    "singularName": "vehicle",
+    "pluralName": "vehicles",
+    "displayName": "Vehicle",
+    "description": "Dealership vehicle inventory, specifications, and acquisition cost tracking"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "indexes": [
+    {
+      "name": "idx_vehicles_status",
+      "columns": ["status"]
+    },
+    {
+      "name": "idx_vehicles_make_model",
+      "columns": ["make", "model"]
+    },
+    {
+      "name": "idx_vehicles_price",
+      "columns": ["price"]
+    },
+    {
+      "name": "idx_vehicles_year",
+      "columns": ["year"]
+    },
+    {
+      "name": "idx_vehicles_featured_status",
+      "columns": ["is_featured", "status"]
+    },
+    {
+      "name": "idx_vehicles_ownership",
+      "columns": ["ownership_type"]
+    }
+  ],
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "title",
+      "required": true
+    },
+    "stockNumber": {
+      "type": "string",
+      "unique": true,
+      "required": true
+    },
+    "vin": {
+      "type": "string",
+      "unique": true,
+      "required": true
+    },
+    "make": {
+      "type": "string",
+      "required": true
+    },
+    "model": {
+      "type": "string",
+      "required": true
+    },
+    "trim": {
+      "type": "string"
+    },
+    "year": {
+      "type": "integer",
+      "required": true
+    },
+    "price": {
+      "type": "decimal",
+      "required": true
+    },
+    "originalPrice": {
+      "type": "decimal"
+    },
+    "mileage": {
+      "type": "integer",
+      "required": true,
+      "default": 0
+    },
+    "fuelType": {
+      "type": "enumeration",
+      "enum": ["petrol", "diesel", "hybrid", "plug_in_hybrid", "electric", "other"],
+      "default": "petrol",
+      "required": true
+    },
+    "transmission": {
+      "type": "enumeration",
+      "enum": ["automatic", "manual", "cvt", "dct"],
+      "default": "automatic",
+      "required": true
+    },
+    "drivetrain": {
+      "type": "enumeration",
+      "enum": ["fwd", "rwd", "awd", "four_wd"],
+      "default": "awd"
+    },
+    "bodyType": {
+      "type": "enumeration",
+      "enum": ["sedan", "suv", "hatchback", "coupe", "convertible", "wagon", "pickup", "van"],
+      "default": "suv",
+      "required": true
+    },
+    "exteriorColor": {
+      "type": "string"
+    },
+    "interiorColor": {
+      "type": "string"
+    },
+    "engine": {
+      "type": "string"
+    },
+    "horsepower": {
+      "type": "integer"
+    },
+    "doors": {
+      "type": "integer",
+      "default": 4
+    },
+    "seats": {
+      "type": "integer",
+      "default": 5
+    },
+    "condition": {
+      "type": "enumeration",
+      "enum": ["new", "certified_pre_owned", "used"],
+      "default": "used"
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": ["draft", "in_prep", "available", "reserved", "sold", "delivered", "archived"],
+      "default": "in_prep",
+      "required": true
+    },
+    "statusHistory": {
+      "type": "json"
+    },
+    "isFeatured": {
+      "type": "boolean",
+      "default": false
+    },
+    "ownershipType": {
+      "type": "enumeration",
+      "enum": ["company_owned", "partner_consignment"],
+      "default": "company_owned",
+      "required": true
+    },
+    "partnerDealer": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::partner-dealer.partner-dealer",
+      "inversedBy": "vehicles"
+    },
+    "location": {
+      "type": "string",
+      "default": "Main Showroom"
+    },
+    "shortDescription": {
+      "type": "text"
+    },
+    "description": {
+      "type": "richtext"
+    },
+    "features": {
+      "type": "json"
+    },
+    "inspectionSummary": {
+      "type": "json"
+    },
+    "primaryImageUrl": {
+      "type": "string"
+    },
+    "galleryUrls": {
+      "type": "json"
+    },
+    "exteriorImages": {
+      "type": "json"
+    },
+    "interiorImages": {
+      "type": "json"
+    },
+    "videos": {
+      "type": "json"
+    },
+    "media": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": ["images", "videos"]
+    },
+    "acquisitionCost": {
+      "type": "decimal",
+      "default": 0
+    },
+    "acquisitionDate": {
+      "type": "date"
+    },
+    "acquisitionSource": {
+      "type": "string"
+    },
+    "acquisitionNotes": {
+      "type": "text"
+    },
+    "reconditioningBudget": {
+      "type": "decimal",
+      "default": 0
+    },
+    "reservationDepositAmount": {
+      "type": "decimal",
+      "default": 500
+    },
+    "expenses": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::vehicle-expense.vehicle-expense",
+      "mappedBy": "vehicle"
+    },
+    "enquiries": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::enquiry.enquiry",
+      "mappedBy": "vehicle"
+    },
+    "testDrives": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::test-drive.test-drive",
+      "mappedBy": "vehicle"
+    },
+    "reservations": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::reservation.reservation",
+      "mappedBy": "vehicle"
+    },
+    "payments": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::payment.payment",
+      "mappedBy": "vehicle"
+    },
+    "sale": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::sale.sale",
+      "mappedBy": "vehicle"
+    }
+  }
+}

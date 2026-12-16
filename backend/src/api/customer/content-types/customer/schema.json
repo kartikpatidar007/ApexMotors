@@ -1,0 +1,71 @@
+{
+  "kind": "collectionType",
+  "collectionName": "customers",
+  "info": {
+    "singularName": "customer",
+    "pluralName": "customers",
+    "displayName": "Customer",
+    "description": "Unified dealership customer CRM records across enquiries, test drives, holds, and sales"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "indexes": [
+    {
+      "name": "idx_customers_email",
+      "columns": ["email"]
+    },
+    {
+      "name": "idx_customers_phone",
+      "columns": ["phone"]
+    }
+  ],
+  "attributes": {
+    "fullName": {
+      "type": "string",
+      "required": true
+    },
+    "email": {
+      "type": "email",
+      "unique": true,
+      "required": true
+    },
+    "phone": {
+      "type": "string"
+    },
+    "address": {
+      "type": "text"
+    },
+    "notes": {
+      "type": "text"
+    },
+    "source": {
+      "type": "string",
+      "default": "website"
+    },
+    "enquiries": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::enquiry.enquiry",
+      "mappedBy": "customer"
+    },
+    "testDrives": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::test-drive.test-drive",
+      "mappedBy": "customer"
+    },
+    "reservations": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::reservation.reservation",
+      "mappedBy": "customer"
+    },
+    "sales": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::sale.sale",
+      "mappedBy": "customer"
+    }
+  }
+}

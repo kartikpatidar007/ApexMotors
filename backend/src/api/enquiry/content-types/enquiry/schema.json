@@ -1,0 +1,93 @@
+{
+  "kind": "collectionType",
+  "collectionName": "enquiries",
+  "info": {
+    "singularName": "enquiry",
+    "pluralName": "enquiries",
+    "displayName": "Enquiry",
+    "description": "Customer sales, finance, trade-in, and general enquiries"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "indexes": [
+    {
+      "name": "idx_enquiries_status",
+      "columns": ["status"]
+    },
+    {
+      "name": "idx_enquiries_type",
+      "columns": ["enquiry_type"]
+    },
+    {
+      "name": "idx_enquiries_email",
+      "columns": ["customer_email"]
+    }
+  ],
+  "attributes": {
+    "referenceCode": {
+      "type": "string",
+      "unique": true
+    },
+    "customerName": {
+      "type": "string",
+      "required": true
+    },
+    "customerEmail": {
+      "type": "email",
+      "required": true
+    },
+    "customerPhone": {
+      "type": "string",
+      "required": true
+    },
+    "preferredContact": {
+      "type": "enumeration",
+      "enum": ["phone", "email", "whatsapp"],
+      "default": "phone"
+    },
+    "enquiryType": {
+      "type": "enumeration",
+      "enum": ["vehicle_enquiry", "finance", "trade_in", "general"],
+      "default": "vehicle_enquiry",
+      "required": true
+    },
+    "message": {
+      "type": "text",
+      "required": true
+    },
+    "tradeInDetails": {
+      "type": "json"
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": ["new", "contacted", "qualified", "converted", "closed"],
+      "default": "new",
+      "required": true
+    },
+    "internalNotes": {
+      "type": "text"
+    },
+    "source": {
+      "type": "string",
+      "default": "website"
+    },
+    "vehicle": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::vehicle.vehicle",
+      "inversedBy": "enquiries"
+    },
+    "customer": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::customer.customer",
+      "inversedBy": "enquiries"
+    },
+    "assignedTo": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user"
+    }
+  }
+}

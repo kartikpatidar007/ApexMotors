@@ -1,0 +1,82 @@
+{
+  "kind": "collectionType",
+  "collectionName": "test_drives",
+  "info": {
+    "singularName": "test-drive",
+    "pluralName": "test-drives",
+    "displayName": "Test Drive",
+    "description": "Customer test drive appointments and status tracking"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "indexes": [
+    {
+      "name": "idx_test_drives_status",
+      "columns": ["status"]
+    },
+    {
+      "name": "idx_test_drives_date",
+      "columns": ["preferred_date"]
+    }
+  ],
+  "attributes": {
+    "bookingCode": {
+      "type": "string",
+      "unique": true
+    },
+    "customerName": {
+      "type": "string",
+      "required": true
+    },
+    "customerEmail": {
+      "type": "email",
+      "required": true
+    },
+    "customerPhone": {
+      "type": "string",
+      "required": true
+    },
+    "preferredDate": {
+      "type": "date",
+      "required": true
+    },
+    "preferredTimeSlot": {
+      "type": "string",
+      "required": true
+    },
+    "driverLicenseVerified": {
+      "type": "boolean",
+      "default": false
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": ["pending", "confirmed", "completed", "cancelled", "no_show"],
+      "default": "pending",
+      "required": true
+    },
+    "notes": {
+      "type": "text"
+    },
+    "internalNotes": {
+      "type": "text"
+    },
+    "vehicle": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::vehicle.vehicle",
+      "inversedBy": "testDrives"
+    },
+    "customer": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::customer.customer",
+      "inversedBy": "testDrives"
+    },
+    "assignedTo": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user"
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "kind": "collectionType",
+  "collectionName": "cms_articles",
+  "info": {
+    "singularName": "cms-article",
+    "pluralName": "cms-articles",
+    "displayName": "CMS Article",
+    "description": "Buying guides, dealership news, and educational automotive articles"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "indexes": [
+    {
+      "name": "idx_cms_articles_published",
+      "columns": ["is_published"]
+    }
+  ],
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "title",
+      "required": true
+    },
+    "category": {
+      "type": "enumeration",
+      "enum": ["buying_guide", "maintenance", "financing", "news"],
+      "default": "buying_guide"
+    },
+    "excerpt": {
+      "type": "text"
+    },
+    "content": {
+      "type": "richtext"
+    },
+    "coverImageUrl": {
+      "type": "string"
+    },
+    "isPublished": {
+      "type": "boolean",
+      "default": true
+    },
+    "publishedDate": {
+      "type": "date"
+    }
+  }
+}

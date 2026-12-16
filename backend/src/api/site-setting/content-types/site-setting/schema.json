@@ -1,0 +1,83 @@
+{
+  "kind": "singleType",
+  "collectionName": "site_settings",
+  "info": {
+    "singularName": "site-setting",
+    "pluralName": "site-settings",
+    "displayName": "Site Setting",
+    "description": "Global dealership branding, contact info, SEO, and analytics configuration"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "dealershipName": {
+      "type": "string",
+      "default": "Apex Motors",
+      "required": true
+    },
+    "tagline": {
+      "type": "string",
+      "default": "Curated Pre-Owned & Prestige Vehicles"
+    },
+    "phone": {
+      "type": "string",
+      "default": "+61 2 9000 4500"
+    },
+    "whatsappNumber": {
+      "type": "string",
+      "default": "61290004500"
+    },
+    "smsNumber": {
+      "type": "string",
+      "default": "+61 423 840 130"
+    },
+    "supportHours": {
+      "type": "string",
+      "default": "8 AM - 10 PM"
+    },
+    "googleMapsUrl": {
+      "type": "string"
+    },
+    "email": {
+      "type": "email",
+      "default": "concierge@apexmotors.example.com"
+    },
+    "address": {
+      "type": "text",
+      "default": "420 Parramatta Road, Burwood NSW 2134, Australia"
+    },
+    "businessHours": {
+      "type": "json"
+    },
+    "navigationLinks": {
+      "type": "json"
+    },
+    "socialLinks": {
+      "type": "json"
+    },
+    "defaultDepositAmount": {
+      "type": "decimal",
+      "default": 500
+    },
+    "currency": {
+      "type": "string",
+      "default": "AUD"
+    },
+    "seoTitle": {
+      "type": "string"
+    },
+    "seoDescription": {
+      "type": "text"
+    },
+    "ga4MeasurementId": {
+      "type": "string"
+    },
+    "gtmContainerId": {
+      "type": "string"
+    },
+    "gscVerificationCode": {
+      "type": "string"
+    }
+  }
+}

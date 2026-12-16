@@ -1,0 +1,88 @@
+{
+  "kind": "collectionType",
+  "collectionName": "vehicle_expenses",
+  "info": {
+    "singularName": "vehicle-expense",
+    "pluralName": "vehicle-expenses",
+    "displayName": "Vehicle Expense",
+    "description": "Reconditioning, mechanical, detailing, transport, and holding expenses per vehicle"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "indexes": [
+    {
+      "name": "idx_vehicle_expenses_date",
+      "columns": ["expense_date"]
+    },
+    {
+      "name": "idx_vehicle_expenses_category",
+      "columns": ["category"]
+    },
+    {
+      "name": "idx_vehicle_expenses_status",
+      "columns": ["status"]
+    }
+  ],
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "category": {
+      "type": "enumeration",
+      "enum": [
+        "reconditioning",
+        "mechanical",
+        "bodywork",
+        "detailing",
+        "inspection",
+        "registration",
+        "transport",
+        "marketing",
+        "other"
+      ],
+      "default": "reconditioning",
+      "required": true
+    },
+    "amount": {
+      "type": "decimal",
+      "required": true
+    },
+    "expenseDate": {
+      "type": "date",
+      "required": true
+    },
+    "vendorName": {
+      "type": "string"
+    },
+    "invoiceNumber": {
+      "type": "string"
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": ["pending", "approved", "paid", "cancelled"],
+      "default": "approved",
+      "required": true
+    },
+    "notes": {
+      "type": "text"
+    },
+    "receipt": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images", "files"]
+    },
+    "vehicle": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::vehicle.vehicle",
+      "inversedBy": "expenses"
+    },
+    "recordedBy": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user"
+    }
+  }
+}

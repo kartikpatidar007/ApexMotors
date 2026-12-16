@@ -1,0 +1,54 @@
+{
+  "name": "backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A Strapi application",
+  "scripts": {
+    "build": "strapi build",
+    "console": "strapi console",
+    "deploy": "strapi deploy",
+    "dev": "strapi develop",
+    "develop": "strapi develop",
+    "start": "strapi start",
+    "strapi": "strapi",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "upgrade": "npx @strapi/upgrade latest",
+    "upgrade:dry": "npx @strapi/upgrade latest --dry"
+  },
+  "dependencies": {
+    "@sentry/node": "^11.27.0",
+    "@strapi/database": "5.66.0",
+    "@strapi/plugin-cloud": "5.66.0",
+    "@strapi/plugin-users-permissions": "5.66.0",
+    "@strapi/provider-upload-aws-s3": "^5.66.0",
+    "@strapi/strapi": "5.66.0",
+    "better-sqlite3": "12.11.1",
+    "nodemailer": "^10.6.7",
+    "pg": "^8.23.1",
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0",
+    "react-router-dom": "^6.30.3",
+    "stripe": "^23.3.0",
+    "styled-components": "^6.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/nodemailer": "^8.0.2",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.0.0 <=26.x.x",
+    "npm": ">=6.0.0"
+  },
+  "strapi": {
+    "uuid": "21a7ec04-d971-4c8f-976f-134b68b92857",
+    "installId": "395f91b4b7b4b6b988d3d7bd77d9eed6a6654cac991f17e7b93155eac87e6a5e"
+  }
+}

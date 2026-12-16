@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Builds
+.next/
+dist/
+build/
+out/
+.cache/
+.strapi/
+
+# Databases & Uploads
+*.db
+*.sqlite
+.tmp/
+backend/public/uploads/*
+!backend/public/uploads/.gitkeep
+
+# Env
+.env
+.env.local
+.env.*.local
+!backend/.env.example
+!frontend/.env.example
+
+# Logs
+*.log
+npm-debug.log*

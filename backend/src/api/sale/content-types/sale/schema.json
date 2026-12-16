@@ -1,0 +1,141 @@
+{
+  "kind": "collectionType",
+  "collectionName": "sales",
+  "info": {
+    "singularName": "sale",
+    "pluralName": "sales",
+    "displayName": "Sale",
+    "description": "Completed and pending vehicle sales with snapshotted acquisition cost, expenses, and gross profit"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "indexes": [
+    {
+      "name": "idx_sales_sale_date",
+      "columns": ["sale_date"]
+    },
+    {
+      "name": "idx_sales_status",
+      "columns": ["status"]
+    },
+    {
+      "name": "idx_sales_payment_status",
+      "columns": ["payment_status"]
+    }
+  ],
+  "attributes": {
+    "saleNumber": {
+      "type": "string",
+      "unique": true,
+      "required": true
+    },
+    "customerName": {
+      "type": "string",
+      "required": true
+    },
+    "customerEmail": {
+      "type": "email",
+      "required": true
+    },
+    "customerPhone": {
+      "type": "string",
+      "required": true
+    },
+    "customerAddress": {
+      "type": "text"
+    },
+    "salePrice": {
+      "type": "decimal",
+      "required": true
+    },
+    "discountAmount": {
+      "type": "decimal",
+      "default": 0
+    },
+    "tradeInAllowance": {
+      "type": "decimal",
+      "default": 0
+    },
+    "feesAndTaxes": {
+      "type": "decimal",
+      "default": 0
+    },
+    "depositApplied": {
+      "type": "decimal",
+      "default": 0
+    },
+    "netAmountDue": {
+      "type": "decimal",
+      "required": true
+    },
+    "saleDate": {
+      "type": "date",
+      "required": true
+    },
+    "paymentStatus": {
+      "type": "enumeration",
+      "enum": ["pending", "partial", "paid", "cancelled"],
+      "default": "pending",
+      "required": true
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": ["pending", "completed", "cancelled"],
+      "default": "completed",
+      "required": true
+    },
+    "paymentMethod": {
+      "type": "enumeration",
+      "enum": ["cash", "bank_transfer", "finance", "mixed"],
+      "default": "bank_transfer"
+    },
+    "notes": {
+      "type": "text"
+    },
+    "acquisitionCostSnapshot": {
+      "type": "decimal",
+      "default": 0
+    },
+    "totalExpensesSnapshot": {
+      "type": "decimal",
+      "default": 0
+    },
+    "grossProfit": {
+      "type": "decimal",
+      "default": 0
+    },
+    "profitMarginPercent": {
+      "type": "decimal",
+      "default": 0
+    },
+    "vehicle": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::vehicle.vehicle",
+      "inversedBy": "sale"
+    },
+    "customer": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::customer.customer",
+      "inversedBy": "sales"
+    },
+    "reservation": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::reservation.reservation"
+    },
+    "salesperson": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user"
+    },
+    "payments": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::payment.payment",
+      "mappedBy": "sale"
+    }
+  }
+}

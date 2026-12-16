@@ -1,0 +1,38 @@
+{
+  "kind": "collectionType",
+  "collectionName": "cms_redirects",
+  "info": {
+    "singularName": "cms-redirect",
+    "pluralName": "cms-redirects",
+    "displayName": "CMS Redirect",
+    "description": "SEO URL redirects managed from the CMS"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "indexes": [
+    {
+      "name": "idx_cms_redirects_source",
+      "columns": ["source_path"]
+    }
+  ],
+  "attributes": {
+    "sourcePath": {
+      "type": "string",
+      "unique": true,
+      "required": true
+    },
+    "destinationPath": {
+      "type": "string",
+      "required": true
+    },
+    "permanent": {
+      "type": "boolean",
+      "default": true
+    },
+    "isActive": {
+      "type": "boolean",
+      "default": true
+    }
+  }
+}

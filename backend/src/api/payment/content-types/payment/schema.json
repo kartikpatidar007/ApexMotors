@@ -1,0 +1,102 @@
+{
+  "kind": "collectionType",
+  "collectionName": "payments",
+  "info": {
+    "singularName": "payment",
+    "pluralName": "payments",
+    "displayName": "Payment",
+    "description": "Deposits, balance payments, and refunds across Stripe and offline dealership channels"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "indexes": [
+    {
+      "name": "idx_payments_status",
+      "columns": ["status"]
+    },
+    {
+      "name": "idx_payments_type",
+      "columns": ["payment_type"]
+    },
+    {
+      "name": "idx_payments_stripe_intent",
+      "columns": ["stripe_payment_intent_id"]
+    },
+    {
+      "name": "idx_payments_paid_at",
+      "columns": ["paid_at"]
+    }
+  ],
+  "attributes": {
+    "paymentReference": {
+      "type": "string",
+      "unique": true
+    },
+    "paymentType": {
+      "type": "enumeration",
+      "enum": ["reservation_deposit", "down_payment", "balance_payment", "full_payment", "refund"],
+      "required": true
+    },
+    "paymentMethod": {
+      "type": "enumeration",
+      "enum": ["stripe", "bank_transfer", "card_terminal", "cash", "finance_disbursement"],
+      "required": true
+    },
+    "amount": {
+      "type": "decimal",
+      "required": true
+    },
+    "currency": {
+      "type": "string",
+      "default": "AUD"
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": ["pending", "succeeded", "failed", "refunded"],
+      "default": "pending",
+      "required": true
+    },
+    "paidAt": {
+      "type": "datetime"
+    },
+    "customerName": {
+      "type": "string"
+    },
+    "customerEmail": {
+      "type": "email"
+    },
+    "stripePaymentIntentId": {
+      "type": "string"
+    },
+    "stripeSessionId": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "text"
+    },
+    "vehicle": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::vehicle.vehicle",
+      "inversedBy": "payments"
+    },
+    "reservation": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::reservation.reservation",
+      "inversedBy": "payments"
+    },
+    "sale": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::sale.sale",
+      "inversedBy": "payments"
+    },
+    "recordedBy": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user"
+    }
+  }
+}

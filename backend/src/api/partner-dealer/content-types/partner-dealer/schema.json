@@ -1,0 +1,58 @@
+{
+  "kind": "collectionType",
+  "collectionName": "partner_dealers",
+  "info": {
+    "singularName": "partner-dealer",
+    "pluralName": "partner-dealers",
+    "displayName": "Partner Dealer",
+    "description": "Dealership entity and future Phase 2 multi-vendor partner registry"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "indexes": [
+    {
+      "name": "idx_partner_dealers_code",
+      "columns": ["code"]
+    },
+    {
+      "name": "idx_partner_dealers_active",
+      "columns": ["is_active"]
+    }
+  ],
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "code": {
+      "type": "string",
+      "unique": true,
+      "required": true
+    },
+    "contactEmail": {
+      "type": "email"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "commissionRate": {
+      "type": "decimal",
+      "default": 0
+    },
+    "isActive": {
+      "type": "boolean",
+      "default": true
+    },
+    "isPrimaryCompany": {
+      "type": "boolean",
+      "default": false
+    },
+    "vehicles": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::vehicle.vehicle",
+      "mappedBy": "partnerDealer"
+    }
+  }
+}

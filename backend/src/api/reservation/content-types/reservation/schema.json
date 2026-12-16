@@ -1,0 +1,85 @@
+{
+  "kind": "collectionType",
+  "collectionName": "reservations",
+  "info": {
+    "singularName": "reservation",
+    "pluralName": "reservations",
+    "displayName": "Reservation",
+    "description": "Vehicle hold reservations with optional Stripe deposits"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "indexes": [
+    {
+      "name": "idx_reservations_status",
+      "columns": ["status"]
+    },
+    {
+      "name": "idx_reservations_stripe_session",
+      "columns": ["stripe_session_id"]
+    }
+  ],
+  "attributes": {
+    "reservationCode": {
+      "type": "string",
+      "unique": true
+    },
+    "customerName": {
+      "type": "string",
+      "required": true
+    },
+    "customerEmail": {
+      "type": "email",
+      "required": true
+    },
+    "customerPhone": {
+      "type": "string",
+      "required": true
+    },
+    "depositAmount": {
+      "type": "decimal",
+      "required": true
+    },
+    "currency": {
+      "type": "string",
+      "default": "AUD"
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": ["pending_payment", "active", "expired", "converted_to_sale", "cancelled", "refunded"],
+      "default": "pending_payment",
+      "required": true
+    },
+    "expiresAt": {
+      "type": "datetime"
+    },
+    "notes": {
+      "type": "text"
+    },
+    "stripeSessionId": {
+      "type": "string"
+    },
+    "stripePaymentIntentId": {
+      "type": "string"
+    },
+    "vehicle": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::vehicle.vehicle",
+      "inversedBy": "reservations"
+    },
+    "customer": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::customer.customer",
+      "inversedBy": "reservations"
+    },
+    "payments": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::payment.payment",
+      "mappedBy": "reservation"
+    }
+  }
+}

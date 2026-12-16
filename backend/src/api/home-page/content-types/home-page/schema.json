@@ -1,0 +1,59 @@
+{
+  "kind": "singleType",
+  "collectionName": "home_pages",
+  "info": {
+    "singularName": "home-page",
+    "pluralName": "home-pages",
+    "displayName": "Home Page",
+    "description": "CMS-managed public homepage hero, trust pillars, testimonials, and FAQs"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "heroBadge": {
+      "type": "string",
+      "default": "150-Point Certified Showroom"
+    },
+    "heroTitle": {
+      "type": "string",
+      "default": "Transparent Car Buying, Built Around Trust."
+    },
+    "heroSubtitle": {
+      "type": "text",
+      "default": "Every vehicle in our showroom is company-owned, workshop-inspected, and backed by clear history and tailored finance."
+    },
+    "heroPrimaryCtaLabel": {
+      "type": "string",
+      "default": "Browse Inventory"
+    },
+    "heroSecondaryCtaLabel": {
+      "type": "string",
+      "default": "Book a Test Drive"
+    },
+    "heroImageUrl": {
+      "type": "string"
+    },
+    "trustPillars": {
+      "type": "json"
+    },
+    "aboutSectionTitle": {
+      "type": "string"
+    },
+    "aboutSectionBody": {
+      "type": "richtext"
+    },
+    "financingHeadline": {
+      "type": "string"
+    },
+    "financingBody": {
+      "type": "text"
+    },
+    "testimonials": {
+      "type": "json"
+    },
+    "faqs": {
+      "type": "json"
+    }
+  }
+}

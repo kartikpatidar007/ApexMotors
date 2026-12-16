@@ -83,12 +83,6 @@ export function PublicHeader({ siteSetting }: { siteSetting?: SiteSetting | null
 
         <div className="hidden md:flex items-center gap-3">
           <Link
-            href="/admin"
-            className="text-xs font-semibold text-slate-500 hover:text-slate-900 transition-colors px-2 py-1"
-          >
-            Staff Portal
-          </Link>
-          <Link
             href="/vehicles"
             className="inline-flex h-9 items-center justify-center rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700 transition-colors"
           >
@@ -119,13 +113,6 @@ export function PublicHeader({ siteSetting }: { siteSetting?: SiteSetting | null
               {item.label}
             </Link>
           ))}
-          <Link
-            href="/admin"
-            onClick={() => setMobileOpen(false)}
-            className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-500 hover:bg-slate-100"
-          >
-            Staff Portal
-          </Link>
         </div>
       )}
     </header>

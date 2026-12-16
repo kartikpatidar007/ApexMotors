@@ -124,9 +124,6 @@ export function PublicFooter({ siteSetting }: { siteSetting?: SiteSetting | null
             © {new Date().getFullYear()} {name}. All rights reserved. Dealer Licence #MD-084219.
           </p>
           <div className="flex items-center gap-6">
-            <Link href="/admin/login" className="hover:text-slate-300">
-              Staff Dashboard
-            </Link>
             <Link href="/contact" className="hover:text-slate-300">
               Privacy & Terms
             </Link>

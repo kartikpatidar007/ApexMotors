@@ -114,7 +114,7 @@ This architecture hosts:
    ```
 5. Verify Strapi responds via Nginx:
    ```bash
-   curl http://localhost/api/vehicles
+   curl http://localhost/api/vehicles/public
    ```
 
 ### Step D: Deploy `frontend/` to Vercel (Free Hobby Tier)

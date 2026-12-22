@@ -26,7 +26,9 @@ export default async function PublicLayout({ children }: { children: ReactNode }
       <div className="min-h-screen flex flex-col bg-slate-50">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(dealerJsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(dealerJsonLd).replace(/</g, '\\u003c'),
+          }}
         />
         <AnalyticsScripts
           ga4Id={siteSetting?.ga4MeasurementId}

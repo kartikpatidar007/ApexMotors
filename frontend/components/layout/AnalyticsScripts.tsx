@@ -5,9 +5,14 @@ interface AnalyticsScriptsProps {
   gtmId?: string | null;
 }
 
+const GA4_ID_REGEX = /^G-[A-Z0-9]{4,20}$/i;
+const GTM_ID_REGEX = /^GTM-[A-Z0-9]{4,20}$/i;
+
 export function AnalyticsScripts({ ga4Id, gtmId }: AnalyticsScriptsProps) {
-  const effectiveGa4 = ga4Id || process.env.NEXT_PUBLIC_GA4_ID;
-  const effectiveGtm = gtmId || process.env.NEXT_PUBLIC_GTM_ID;
+  const rawGa4 = (ga4Id || process.env.NEXT_PUBLIC_GA4_ID || '').trim();
+  const rawGtm = (gtmId || process.env.NEXT_PUBLIC_GTM_ID || '').trim();
+  const effectiveGa4 = GA4_ID_REGEX.test(rawGa4) ? rawGa4 : '';
+  const effectiveGtm = GTM_ID_REGEX.test(rawGtm) ? rawGtm : '';
 
   return (
     <>

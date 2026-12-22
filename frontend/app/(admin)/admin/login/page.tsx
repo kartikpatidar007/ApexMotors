@@ -7,6 +7,9 @@ import { Alert, Button, Card, Divider, Form, Input, Space, Typography } from 'an
 import { Car, Lock, User } from 'lucide-react';
 import { useAdminAuth } from '@/features/admin/AdminAuthContext';
 import { getClientToken } from '@/services/api';
+import { isTurnstileClientEnabled, TurnstileWidget } from '@/components/ui/TurnstileWidget';
+
+const SHOW_DEMO_QUICK_FILL = process.env.NODE_ENV !== 'production';
 
 function AdminLoginFormInner() {
   const { signIn } = useAdminAuth();
@@ -14,6 +17,8 @@ function AdminLoginFormInner() {
   const [form] = Form.useForm();
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
 
   const nextParam = searchParams.get('next');
   const targetUrl =
@@ -30,14 +35,19 @@ function AdminLoginFormInner() {
 
   const onFinish = async (values: { identifier: string; password: string }) => {
     setError(null);
+    if (isTurnstileClientEnabled() && !turnstileToken) {
+      setError('Please complete the security verification check.');
+      return;
+    }
     setSubmitting(true);
     try {
-      await signIn(values.identifier, values.password);
+      await signIn(values.identifier, values.password, turnstileToken);
       // Full navigation ensures middleware receives the newly set cookie cleanly without stale 307 cache
       window.location.assign(targetUrl);
     } catch (err: any) {
       setError(err?.message || 'Invalid credentials or inactive staff account.');
       setSubmitting(false);
+      setCaptchaResetKey((k) => k + 1);
     }
   };
 
@@ -90,26 +100,34 @@ function AdminLoginFormInner() {
             />
           </Form.Item>
 
+          <div className="mb-4 flex justify-center">
+            <TurnstileWidget onVerify={setTurnstileToken} resetKey={captchaResetKey} />
+          </div>
+
           <Button type="primary" htmlType="submit" size="large" block loading={submitting}>
             Sign In to Admin Dashboard
           </Button>
         </Form>
 
-        <Divider plain>Seeded Staff Quick-Fill (Local Dev)</Divider>
-        <Space wrap className="w-full justify-center">
-          <Button size="small" onClick={() => fillDemo('owner@apexmotors.example.com')}>
-            Owner
-          </Button>
-          <Button size="small" onClick={() => fillDemo('sales@apexmotors.example.com')}>
-            Sales Mgr
-          </Button>
-          <Button size="small" onClick={() => fillDemo('inventory@apexmotors.example.com')}>
-            Inventory Mgr
-          </Button>
-          <Button size="small" onClick={() => fillDemo('finance@apexmotors.example.com')}>
-            Accountant
-          </Button>
-        </Space>
+        {SHOW_DEMO_QUICK_FILL && (
+          <>
+            <Divider plain>Seeded Staff Quick-Fill (Local Dev)</Divider>
+            <Space wrap className="w-full justify-center">
+              <Button size="small" onClick={() => fillDemo('owner@apexmotors.example.com')}>
+                Owner
+              </Button>
+              <Button size="small" onClick={() => fillDemo('sales@apexmotors.example.com')}>
+                Sales Mgr
+              </Button>
+              <Button size="small" onClick={() => fillDemo('inventory@apexmotors.example.com')}>
+                Inventory Mgr
+              </Button>
+              <Button size="small" onClick={() => fillDemo('finance@apexmotors.example.com')}>
+                Accountant
+              </Button>
+            </Space>
+          </>
+        )}
 
         <div className="mt-6 text-center">
           <Link href="/" className="text-xs text-slate-500 hover:text-slate-900">

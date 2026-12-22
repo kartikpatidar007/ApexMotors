@@ -1,7 +1,7 @@
 import { factories } from '@strapi/strapi';
 import { toMoney } from '../../../utils/profit';
 import { getStripeClient } from '../../../utils/stripe';
-import { sendNotificationEmail } from '../../../utils/email';
+import { escapeHtml, sendNotificationEmail } from '../../../utils/email';
 import { appendStatusHistory } from '../../../utils/history';
 import { triggerFrontendRevalidation } from '../../../utils/revalidate';
 
@@ -203,6 +203,11 @@ export default factories.createCoreController('api::payment.payment', ({ strapi 
 
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object;
+      if (session.payment_status !== 'paid') {
+        ctx.body = { received: true };
+        return;
+      }
+
       const reservationDocId = session.metadata?.reservationDocumentId;
       const paymentDocId = session.metadata?.paymentDocumentId;
       const vehicleDocId = session.metadata?.vehicleDocumentId;
@@ -214,6 +219,13 @@ export default factories.createCoreController('api::payment.payment', ({ strapi 
             populate: { vehicle: true },
           });
           if (!existing || existing.status === 'active') return existing;
+
+          if (existing.vehicle && existing.vehicle.status !== 'available') {
+            strapi.log.warn(
+              `Stripe checkout completed for ${existing.reservationCode} but vehicle ${existing.vehicle.documentId} is ${existing.vehicle.status}`
+            );
+            return null;
+          }
 
           const updated = await strapi.documents('api::reservation.reservation').update({
             documentId: reservationDocId,
@@ -259,7 +271,7 @@ export default factories.createCoreController('api::payment.payment', ({ strapi 
           sendNotificationEmail({
             to: resv.customerEmail,
             subject: `Reservation Confirmed (${resv.reservationCode})`,
-            html: `<p>Hi ${resv.customerName},</p><p>Your Stripe reservation deposit has been confirmed for <strong>${resv.vehicle?.title}</strong>.</p>`,
+            html: `<p>Hi ${escapeHtml(resv.customerName)},</p><p>Your Stripe reservation deposit has been confirmed for <strong>${escapeHtml(resv.vehicle?.title)}</strong>.</p>`,
           }).catch(() => undefined);
         }
       }

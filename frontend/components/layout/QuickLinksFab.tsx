@@ -16,11 +16,12 @@ export function QuickLinksFab({ siteSetting }: { siteSetting?: SiteSetting | nul
     (siteSetting?.whatsappNumber || '61290004500').replace(/[^\d]/g, '') || '61290004500';
   const smsHref = `sms:${(siteSetting?.smsNumber || phoneDisplay).replace(/\s+/g, '')}`;
   const supportHours = siteSetting?.supportHours || '8 AM - 10 PM';
+  const fallbackMaps = `https://maps.google.com/?q=${encodeURIComponent(
+    siteSetting?.address || '420 Parramatta Road, Burwood NSW 2134'
+  )}`;
+  const rawMapsUrl = siteSetting?.googleMapsUrl?.trim();
   const mapsHref =
-    siteSetting?.googleMapsUrl ||
-    `https://maps.google.com/?q=${encodeURIComponent(
-      siteSetting?.address || '420 Parramatta Road, Burwood NSW 2134'
-    )}`;
+    rawMapsUrl && /^https?:\/\//i.test(rawMapsUrl) ? rawMapsUrl : fallbackMaps;
 
   // Lift slightly if comparison bar is visible at bottom
   const bottomClass = items.length > 0 ? 'bottom-24 sm:bottom-24' : 'bottom-5';

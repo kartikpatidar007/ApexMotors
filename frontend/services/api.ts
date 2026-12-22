@@ -62,14 +62,15 @@ export function getClientToken(): string | null {
 
 export function setClientToken(token: string | null) {
   if (typeof window === 'undefined') return;
+  const secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
   if (token) {
     window.localStorage.setItem(TOKEN_COOKIE_NAME, token);
     document.cookie = `${TOKEN_COOKIE_NAME}=${encodeURIComponent(token)}; path=/; max-age=${
       60 * 60 * 24 * 7
-    }; SameSite=Lax`;
+    }; SameSite=Lax${secureAttr}`;
   } else {
     window.localStorage.removeItem(TOKEN_COOKIE_NAME);
-    document.cookie = `${TOKEN_COOKIE_NAME}=; path=/; max-age=0; SameSite=Lax`;
+    document.cookie = `${TOKEN_COOKIE_NAME}=; path=/; max-age=0; SameSite=Lax${secureAttr}`;
   }
 }
 
@@ -185,22 +186,27 @@ export async function fetchPublicCmsPageBySlug(slug: string): Promise<{ data: Cm
 }
 
 export async function submitPublicEnquiry(payload: Record<string, any>) {
+  const { turnstileToken, ...rest } = payload;
   return apiFetch<{ data: Enquiry }>(`/api/enquiries/submit`, {
     method: 'POST',
-    body: JSON.stringify(payload),
+    body: JSON.stringify(rest),
+    headers: turnstileToken ? { 'X-Turnstile-Token': String(turnstileToken) } : undefined,
     token: null,
   });
 }
 
 export async function bookPublicTestDrive(payload: Record<string, any>) {
+  const { turnstileToken, ...rest } = payload;
   return apiFetch<{ data: TestDrive }>(`/api/test-drives/book`, {
     method: 'POST',
-    body: JSON.stringify(payload),
+    body: JSON.stringify(rest),
+    headers: turnstileToken ? { 'X-Turnstile-Token': String(turnstileToken) } : undefined,
     token: null,
   });
 }
 
 export async function initiateReservationCheckout(payload: Record<string, any>) {
+  const { turnstileToken, ...rest } = payload;
   return apiFetch<{
     data: {
       mode: 'stripe' | 'demo_stripe';
@@ -211,7 +217,8 @@ export async function initiateReservationCheckout(payload: Record<string, any>) 
     };
   }>(`/api/reservations/checkout`, {
     method: 'POST',
-    body: JSON.stringify(payload),
+    body: JSON.stringify(rest),
+    headers: turnstileToken ? { 'X-Turnstile-Token': String(turnstileToken) } : undefined,
     token: null,
   });
 }
@@ -245,10 +252,11 @@ export async function fetchReservationStatus(code: string) {
 // ADMIN AUTH & STAFF API
 // ============================================================================
 
-export async function loginStaff(identifier: string, password: string) {
+export async function loginStaff(identifier: string, password: string, turnstileToken?: string | null) {
   return apiFetch<{ jwt: string; user: StaffUser }>(`/api/auth/local`, {
     method: 'POST',
     body: JSON.stringify({ identifier, password }),
+    headers: turnstileToken ? { 'X-Turnstile-Token': turnstileToken } : undefined,
     token: null,
   });
 }

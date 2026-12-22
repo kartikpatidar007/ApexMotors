@@ -1,6 +1,6 @@
 import { factories } from '@strapi/strapi';
 import { calculateSaleSummary, toMoney } from '../../../utils/profit';
-import { sendNotificationEmail } from '../../../utils/email';
+import { escapeHtml, sendNotificationEmail } from '../../../utils/email';
 import { upsertCustomerRecord } from '../../../utils/customer';
 import { appendStatusHistory } from '../../../utils/history';
 import { triggerFrontendRevalidation } from '../../../utils/revalidate';
@@ -270,7 +270,7 @@ export default factories.createCoreController('api::sale.sale', ({ strapi }) => 
       sendNotificationEmail({
         to: saleResult.customerEmail,
         subject: `Sale Confirmation (${saleResult.saleNumber}) - Apex Motors`,
-        html: `<p>Dear ${saleResult.customerName},</p><p>Congratulations on your purchase of the <strong>${saleResult.vehicle?.title}</strong>!</p><p>Sale Number: <strong>${saleResult.saleNumber}</strong></p>`,
+        html: `<p>Dear ${escapeHtml(saleResult.customerName)},</p><p>Congratulations on your purchase of the <strong>${escapeHtml(saleResult.vehicle?.title)}</strong>!</p><p>Sale Number: <strong>${escapeHtml(saleResult.saleNumber)}</strong></p>`,
       }).catch(() => undefined);
     }
 

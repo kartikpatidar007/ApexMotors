@@ -1,15 +1,19 @@
+import crypto from 'crypto';
 import { factories } from '@strapi/strapi';
-import { sendNotificationEmail } from '../../../utils/email';
+import { escapeHtml, sendNotificationEmail } from '../../../utils/email';
 import { upsertCustomerRecord } from '../../../utils/customer';
+import { requireTurnstile } from '../../../utils/turnstile';
 
 function generateBookingCode() {
   const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-  const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+  const rand = crypto.randomBytes(3).toString('hex').toUpperCase();
   return `TD-${datePart}-${rand}`;
 }
 
 export default factories.createCoreController('api::test-drive.test-drive', ({ strapi }) => ({
   async bookPublic(ctx) {
+    if (!(await requireTurnstile(ctx))) return;
+
     const body = (ctx.request.body?.data || ctx.request.body || {}) as Record<string, any>;
 
     if (
@@ -66,7 +70,7 @@ export default factories.createCoreController('api::test-drive.test-drive', ({ s
       sendNotificationEmail({
         to: created.customerEmail,
         subject: `Test Drive Request (${bookingCode}) - ${vehicle.title}`,
-        html: `<p>Hi ${created.customerName},</p><p>We have received your test drive request for the <strong>${vehicle.title}</strong> (${vehicle.stockNumber}).</p><p><strong>Requested Slot:</strong> ${created.preferredDate} at ${created.preferredTimeSlot}</p><p><strong>Booking Code:</strong> ${bookingCode}</p><p>Our showroom team will confirm your appointment shortly. Please bring a valid driver's license.</p>`,
+        html: `<p>Hi ${escapeHtml(created.customerName)},</p><p>We have received your test drive request for the <strong>${escapeHtml(vehicle.title)}</strong> (${escapeHtml(vehicle.stockNumber)}).</p><p><strong>Requested Slot:</strong> ${escapeHtml(created.preferredDate)} at ${escapeHtml(created.preferredTimeSlot)}</p><p><strong>Booking Code:</strong> ${escapeHtml(bookingCode)}</p><p>Our showroom team will confirm your appointment shortly. Please bring a valid driver's license.</p>`,
       }).catch((err) => strapi.log.warn('Test drive email failed', err));
     }
 

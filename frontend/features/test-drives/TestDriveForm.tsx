@@ -8,6 +8,7 @@ import { testDriveSchema, type TestDriveFormValues } from '@/lib/validations';
 import { bookPublicTestDrive } from '@/services/api';
 import { Button } from '@/components/ui/button';
 import { Input, Label, Select, Textarea } from '@/components/ui/input';
+import { isTurnstileClientEnabled, TurnstileWidget } from '@/components/ui/TurnstileWidget';
 
 const TIME_SLOTS = [
   '09:30 AM',
@@ -28,6 +29,8 @@ export function TestDriveForm({
 }) {
   const [bookingCode, setBookingCode] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
 
   const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
@@ -46,11 +49,18 @@ export function TestDriveForm({
 
   const onSubmit = async (values: TestDriveFormValues) => {
     setServerError(null);
+    if (isTurnstileClientEnabled() && !turnstileToken) {
+      setServerError('Please complete the security verification check.');
+      return;
+    }
     try {
-      const res = await bookPublicTestDrive(values);
+      const res = await bookPublicTestDrive({ ...values, turnstileToken });
       setBookingCode(res.data.bookingCode);
+      setTurnstileToken(null);
+      setCaptchaResetKey((k) => k + 1);
     } catch (err: any) {
       setServerError(err?.message || 'Unable to book test drive.');
+      setCaptchaResetKey((k) => k + 1);
     }
   };
 
@@ -126,6 +136,8 @@ export function TestDriveForm({
         <Label htmlFor="td-notes">Additional Notes (Optional)</Label>
         <Textarea id="td-notes" placeholder="Any requests before you arrive?" {...register('notes')} />
       </div>
+
+      <TurnstileWidget onVerify={setTurnstileToken} resetKey={captchaResetKey} />
 
       <Button type="submit" className="w-full" disabled={isSubmitting}>
         {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}

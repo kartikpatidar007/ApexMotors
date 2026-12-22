@@ -18,5 +18,8 @@ export function isStripeConfigured(): boolean {
 }
 
 export function isDemoCheckoutAllowed(): boolean {
-  return process.env.STRIPE_ALLOW_DEMO_CHECKOUT !== 'false';
+  if (process.env.NODE_ENV === 'production') {
+    return false;
+  }
+  return process.env.STRIPE_ALLOW_DEMO_CHECKOUT === 'true';
 }

@@ -8,6 +8,7 @@ import { enquirySchema, type EnquiryFormValues } from '@/lib/validations';
 import { submitPublicEnquiry } from '@/services/api';
 import { Button } from '@/components/ui/button';
 import { Input, Label, Select, Textarea } from '@/components/ui/input';
+import { isTurnstileClientEnabled, TurnstileWidget } from '@/components/ui/TurnstileWidget';
 
 interface EnquiryFormProps {
   vehicleDocumentId?: string;
@@ -24,6 +25,8 @@ export function EnquiryForm({
 }: EnquiryFormProps) {
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
 
   const {
     register,
@@ -46,12 +49,19 @@ export function EnquiryForm({
 
   const onSubmit = async (values: EnquiryFormValues) => {
     setServerError(null);
+    if (isTurnstileClientEnabled() && !turnstileToken) {
+      setServerError('Please complete the security verification check.');
+      return;
+    }
     try {
-      const res = await submitPublicEnquiry(values);
+      const res = await submitPublicEnquiry({ ...values, turnstileToken });
       setSubmittedRef(res.data.referenceCode);
+      setTurnstileToken(null);
+      setCaptchaResetKey((k) => k + 1);
       reset();
     } catch (err: any) {
       setServerError(err?.message || 'Unable to submit enquiry. Please try again.');
+      setCaptchaResetKey((k) => k + 1);
     }
   };
 
@@ -145,6 +155,8 @@ export function EnquiryForm({
         />
         {errors.message && <p className="text-xs text-red-600">{errors.message.message}</p>}
       </div>
+
+      <TurnstileWidget onVerify={setTurnstileToken} resetKey={captchaResetKey} />
 
       <Button type="submit" variant="primary" className="w-full" disabled={isSubmitting}>
         {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}

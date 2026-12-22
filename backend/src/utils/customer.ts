@@ -17,12 +17,13 @@ export async function upsertCustomerRecord(strapi: Core.Strapi, input: UpsertCus
   });
 
   if (existing) {
+    // Only backfill missing contact fields from unauthenticated submissions; do not overwrite existing PII
     return strapi.documents('api::customer.customer').update({
       documentId: existing.documentId,
       data: {
         fullName: existing.fullName || String(input.fullName).trim(),
-        phone: input.phone ? String(input.phone).trim() : existing.phone,
-        address: input.address ? String(input.address).trim() : existing.address,
+        phone: existing.phone || (input.phone ? String(input.phone).trim() : undefined),
+        address: existing.address || (input.address ? String(input.address).trim() : undefined),
       },
     });
   }

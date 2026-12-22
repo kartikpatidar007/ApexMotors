@@ -20,7 +20,7 @@ import type { StaffRole, StaffUser } from '@/types/dealership';
 interface AdminAuthContextValue {
   user: StaffUser | null;
   loading: boolean;
-  signIn: (identifier: string, password: string) => Promise<void>;
+  signIn: (identifier: string, password: string, turnstileToken?: string | null) => Promise<void>;
   signOut: () => void;
   hasRole: (roles: StaffRole[]) => boolean;
 }
@@ -69,8 +69,8 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     loadUser();
   }, [loadUser]);
 
-  const signIn = async (identifier: string, password: string) => {
-    const res = await loginStaff(identifier.trim(), password);
+  const signIn = async (identifier: string, password: string, turnstileToken?: string | null) => {
+    const res = await loginStaff(identifier.trim(), password, turnstileToken);
     if (res.user.blocked || res.user.isActiveStaff === false) {
       throw new Error('This staff account is inactive or blocked.');
     }

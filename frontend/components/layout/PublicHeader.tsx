@@ -21,10 +21,11 @@ export function PublicHeader({ siteSetting }: { siteSetting?: SiteSetting | null
   const [mobileOpen, setMobileOpen] = useState(false);
   const brandName = siteSetting?.dealershipName || 'Apex Motors';
   const phone = siteSetting?.phone || '+61 2 9000 4500';
-  const navLinks =
+  const navLinks = (
     Array.isArray(siteSetting?.navigationLinks) && siteSetting.navigationLinks.length > 0
       ? siteSetting.navigationLinks
-      : DEFAULT_NAV_LINKS;
+      : DEFAULT_NAV_LINKS
+  ).filter((item) => typeof item?.href === 'string' && /^(\/|https?:\/\/)/i.test(item.href));
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">

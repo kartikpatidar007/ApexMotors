@@ -255,7 +255,11 @@ export default {
     });
 
     const escapeCsv = (val: unknown) => {
-      const str = String(val ?? '');
+      let str = String(val ?? '');
+      // Neutralize spreadsheet formula prefixes (=, +, -, @, tab, CR)
+      if (/^[=+\-@\t\r]/.test(str)) {
+        str = `'${str}`;
+      }
       if (str.includes(',') || str.includes('"') || str.includes('\n')) {
         return `"${str.replace(/"/g, '""')}"`;
       }

@@ -9,6 +9,7 @@ import { initiateReservationCheckout } from '@/services/api';
 import { formatCurrency } from '@/lib/formatters';
 import { Button } from '@/components/ui/button';
 import { Input, Label, Textarea } from '@/components/ui/input';
+import { isTurnstileClientEnabled, TurnstileWidget } from '@/components/ui/TurnstileWidget';
 
 export function ReserveHoldForm({
   vehicleDocumentId,
@@ -20,6 +21,8 @@ export function ReserveHoldForm({
   depositAmount: number;
 }) {
   const [serverError, setServerError] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
 
   const {
     register,
@@ -32,13 +35,18 @@ export function ReserveHoldForm({
 
   const onSubmit = async (values: ReservationFormValues) => {
     setServerError(null);
+    if (isTurnstileClientEnabled() && !turnstileToken) {
+      setServerError('Please complete the security verification check.');
+      return;
+    }
     try {
-      const res = await initiateReservationCheckout(values);
+      const res = await initiateReservationCheckout({ ...values, turnstileToken });
       if (res.data.checkoutUrl) {
         window.location.href = res.data.checkoutUrl;
       }
     } catch (err: any) {
       setServerError(err?.message || 'Unable to start reservation checkout.');
+      setCaptchaResetKey((k) => k + 1);
     }
   };
 
@@ -93,6 +101,8 @@ export function ReserveHoldForm({
           {...register('notes')}
         />
       </div>
+
+      <TurnstileWidget onVerify={setTurnstileToken} resetKey={captchaResetKey} />
 
       <Button type="submit" variant="primary" className="w-full" disabled={isSubmitting}>
         {isSubmitting ? (

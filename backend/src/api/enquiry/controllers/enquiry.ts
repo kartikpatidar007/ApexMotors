@@ -1,15 +1,19 @@
+import crypto from 'crypto';
 import { factories } from '@strapi/strapi';
-import { sendNotificationEmail } from '../../../utils/email';
+import { escapeHtml, sendNotificationEmail } from '../../../utils/email';
 import { upsertCustomerRecord } from '../../../utils/customer';
+import { requireTurnstile } from '../../../utils/turnstile';
 
 function generateCode(prefix: string) {
   const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-  const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+  const rand = crypto.randomBytes(3).toString('hex').toUpperCase();
   return `${prefix}-${datePart}-${rand}`;
 }
 
 export default factories.createCoreController('api::enquiry.enquiry', ({ strapi }) => ({
   async submitPublic(ctx) {
+    if (!(await requireTurnstile(ctx))) return;
+
     const body = (ctx.request.body?.data || ctx.request.body || {}) as Record<string, any>;
 
     if (!body.customerName || !body.customerEmail || !body.customerPhone || !body.message) {
@@ -55,7 +59,7 @@ export default factories.createCoreController('api::enquiry.enquiry', ({ strapi 
       sendNotificationEmail({
         to: created.customerEmail,
         subject: `Enquiry Received (${referenceCode}) - Apex Motors`,
-        html: `<p>Hi ${created.customerName},</p><p>Thank you for contacting Apex Motors regarding <strong>${vehicleLabel}</strong>.</p><p>Your reference code is <strong>${referenceCode}</strong>. A specialist will reach out via ${created.preferredContact} shortly.</p>`,
+        html: `<p>Hi ${escapeHtml(created.customerName)},</p><p>Thank you for contacting Apex Motors regarding <strong>${escapeHtml(vehicleLabel)}</strong>.</p><p>Your reference code is <strong>${escapeHtml(referenceCode)}</strong>. A specialist will reach out via ${escapeHtml(created.preferredContact)} shortly.</p>`,
       }).catch((err) => strapi.log.warn('Enquiry customer email failed', err));
     }
 
@@ -63,7 +67,7 @@ export default factories.createCoreController('api::enquiry.enquiry', ({ strapi 
       sendNotificationEmail({
         to: process.env.STAFF_NOTIFICATION_EMAIL,
         subject: `[New Enquiry ${referenceCode}] ${created.customerName} - ${vehicleLabel}`,
-        html: `<p><strong>Customer:</strong> ${created.customerName} (${created.customerEmail}, ${created.customerPhone})</p><p><strong>Type:</strong> ${created.enquiryType}</p><p><strong>Vehicle:</strong> ${vehicleLabel}</p><p><strong>Message:</strong> ${created.message}</p>`,
+        html: `<p><strong>Customer:</strong> ${escapeHtml(created.customerName)} (${escapeHtml(created.customerEmail)}, ${escapeHtml(created.customerPhone)})</p><p><strong>Type:</strong> ${escapeHtml(created.enquiryType)}</p><p><strong>Vehicle:</strong> ${escapeHtml(vehicleLabel)}</p><p><strong>Message:</strong> ${escapeHtml(created.message)}</p>`,
       }).catch((err) => strapi.log.warn('Enquiry staff email failed', err));
     }
 

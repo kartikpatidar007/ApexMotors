@@ -1456,7 +1456,7 @@ export interface PluginUsersPermissionsUser extends Struct.CollectionTypeSchema 
         minLength: 6;
       }>;
     fullName: Schema.Attribute.String;
-    isActiveStaff: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
+    isActiveStaff: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<'oneToMany', 'plugin::users-permissions.user'> &
       Schema.Attribute.Private;

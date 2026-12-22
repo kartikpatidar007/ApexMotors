@@ -73,6 +73,21 @@ export async function syncAuthenticatedPermissions(strapi: Core.Strapi) {
       });
     }
   }
+
+  // Ensure Strapi's built-in public registration setting stays disabled unless explicitly opted in
+  if (process.env.ALLOW_PUBLIC_REGISTRATION !== 'true') {
+    const pluginStore = strapi.store({ type: 'plugin', name: 'users-permissions' });
+    const advanced = (await pluginStore.get({ key: 'advanced' })) as Record<string, any> | null;
+    if (advanced && advanced.allow_register !== false) {
+      await pluginStore.set({
+        key: 'advanced',
+        value: {
+          ...advanced,
+          allow_register: false,
+        },
+      });
+    }
+  }
 }
 
 export async function seedDealershipData(strapi: Core.Strapi) {

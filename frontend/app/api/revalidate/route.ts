@@ -2,10 +2,12 @@ import { revalidatePath } from 'next/cache';
 import { NextResponse, type NextRequest } from 'next/server';
 
 export async function POST(request: NextRequest) {
-  const expectedSecret = process.env.REVALIDATE_SECRET || 'dev-revalidate-secret';
+  const expectedSecret =
+    process.env.REVALIDATE_SECRET ||
+    (process.env.NODE_ENV !== 'production' ? 'dev-revalidate-secret' : '');
   const providedSecret = request.headers.get('x-revalidate-secret');
 
-  if (!providedSecret || providedSecret !== expectedSecret) {
+  if (!expectedSecret || !providedSecret || providedSecret !== expectedSecret) {
     return NextResponse.json({ error: 'Unauthorized revalidation token' }, { status: 401 });
   }
 

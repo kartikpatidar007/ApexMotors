@@ -4,17 +4,18 @@ export interface StaffRolePolicyConfig {
   roles?: string[];
 }
 
-const requireStaffRole: Core.PolicyHandler = async (policyContext, config: unknown, { strapi }) => {
-  const cfg = (config || {}) as StaffRolePolicyConfig;
-  const stateUser = policyContext.state?.user;
-
-  if (!stateUser || !stateUser.id) {
+export async function isAuthorizedStaff(
+  strapi: Core.Strapi,
+  userId: number | string | undefined,
+  allowedRoles: string[] = []
+): Promise<boolean> {
+  if (!userId) {
     return false;
   }
 
   // Re-fetch authoritative user record so role/active status changes take effect immediately
   const user = await strapi.db.query('plugin::users-permissions.user').findOne({
-    where: { id: stateUser.id },
+    where: { id: userId },
     select: ['id', 'username', 'email', 'blocked', 'staffRole', 'isActiveStaff', 'fullName'],
   });
 
@@ -22,7 +23,6 @@ const requireStaffRole: Core.PolicyHandler = async (policyContext, config: unkno
     return false;
   }
 
-  const allowedRoles = cfg?.roles ?? [];
   if (allowedRoles.length === 0) {
     return true;
   }
@@ -33,6 +33,17 @@ const requireStaffRole: Core.PolicyHandler = async (policyContext, config: unkno
   }
 
   return allowedRoles.includes(userRole);
+}
+
+const requireStaffRole: Core.PolicyHandler = async (policyContext, config: unknown, { strapi }) => {
+  const cfg = (config || {}) as StaffRolePolicyConfig;
+  const stateUser = policyContext.state?.user;
+
+  if (!stateUser || !stateUser.id) {
+    return false;
+  }
+
+  return isAuthorizedStaff(strapi, stateUser.id, cfg?.roles ?? []);
 };
 
 export default requireStaffRole;

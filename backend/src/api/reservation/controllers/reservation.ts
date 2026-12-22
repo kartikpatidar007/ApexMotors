@@ -1,30 +1,44 @@
+import crypto from 'crypto';
 import { factories } from '@strapi/strapi';
 import { toMoney } from '../../../utils/profit';
 import { getStripeClient, isDemoCheckoutAllowed, isStripeConfigured } from '../../../utils/stripe';
-import { sendNotificationEmail } from '../../../utils/email';
+import { escapeHtml, sendNotificationEmail } from '../../../utils/email';
 import { upsertCustomerRecord } from '../../../utils/customer';
 import { appendStatusHistory } from '../../../utils/history';
 import { triggerFrontendRevalidation } from '../../../utils/revalidate';
+import { requireTurnstile } from '../../../utils/turnstile';
 
 function generateCode(prefix: string) {
   const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-  const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+  const rand = crypto.randomBytes(4).toString('hex').toUpperCase();
   return `${prefix}-${datePart}-${rand}`;
+}
+
+function resolveTrustedFrontendUrl(requestOrigin: unknown): string {
+  const configured = process.env.FRONTEND_URL || 'http://localhost:3000';
+  const extra = (process.env.CORS_ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+  const allowedOrigins = new Set([configured, ...extra]);
+
+  if (typeof requestOrigin === 'string' && allowedOrigins.has(requestOrigin)) {
+    return requestOrigin;
+  }
+  return configured;
 }
 
 export default factories.createCoreController('api::reservation.reservation', ({ strapi }) => ({
   async initiateCheckout(ctx) {
+    if (!(await requireTurnstile(ctx))) return;
+
     const body = (ctx.request.body?.data || ctx.request.body || {}) as Record<string, any>;
 
     if (!body.vehicleDocumentId || !body.customerName || !body.customerEmail || !body.customerPhone) {
       return ctx.badRequest('vehicleDocumentId, customerName, customerEmail, and customerPhone are required');
     }
 
-    const requestOrigin = ctx.request.headers.origin;
-    const frontendUrl =
-      typeof requestOrigin === 'string' && requestOrigin.startsWith('http')
-        ? requestOrigin
-        : process.env.FRONTEND_URL || 'http://localhost:3000';
+    const frontendUrl = resolveTrustedFrontendUrl(ctx.request.headers.origin);
 
     const { reservation, payment, vehicle, depositAmount, currency } = await strapi.db.transaction(
       async () => {
@@ -271,7 +285,7 @@ export default factories.createCoreController('api::reservation.reservation', ({
       sendNotificationEmail({
         to: result.customerEmail,
         subject: `Vehicle Reserved (${result.reservationCode}) - ${result.vehicle?.title}`,
-        html: `<p>Hi ${result.customerName},</p><p>Your refundable deposit of <strong>${result.currency} ${result.depositAmount}</strong> has been received.</p><p><strong>${result.vehicle?.title}</strong> is now reserved for you until ${result.expiresAt}.</p>`,
+        html: `<p>Hi ${escapeHtml(result.customerName)},</p><p>Your refundable deposit of <strong>${escapeHtml(result.currency)} ${escapeHtml(result.depositAmount)}</strong> has been received.</p><p><strong>${escapeHtml(result.vehicle?.title)}</strong> is now reserved for you until ${escapeHtml(result.expiresAt)}.</p>`,
       }).catch((err) => strapi.log.warn('Reservation email failed', err));
     }
 
